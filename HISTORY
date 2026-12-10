@@ -1,4 +1,7 @@
 
+Version 6.18.3  2026-12-10
+ * use libfastcommon V1.90 and libserverframe 1.2.18
+
 Version 6.18.2  2026-11-12
  * change signal HUP to USR1 and USR2 for rotating log
  * reload log_level from config file when receive signal HUP

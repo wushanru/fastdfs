@@ -376,7 +376,7 @@ static int get_my_server_id_by_local_ip()
 
     logError("file: "__FILE__", line: %d, "
             "can't find my server id by local ip address, "
-            "local ip count: %d", __LINE__, g_local_host_ip_count);
+            "local ip count: %d", __LINE__, g_local_host_array.count);
     return ENOENT;
 }
 
