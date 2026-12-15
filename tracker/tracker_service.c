@@ -714,7 +714,7 @@ static int tracker_deal_notify_next_leader(struct fast_task_info *pTask)
 	ConnectionInfo leader;
     char formatted_ip[FORMATTED_IP_SIZE];
 	int server_index;
-	
+
 	if (pTask->recv.ptr->length - sizeof(TrackerHeader) >
             FDFS_MAX_IP_PORT_SIZE)
 	{

@@ -1195,7 +1195,7 @@ static int tracker_load_storages_old(FDFSGroups *pGroups,
             pStorageSyncs = pNewStorageSyncs;
 		}
 
-		strcpy(pStorageSyncs[nStorageSyncCount].group_name, \
+		strcpy(pStorageSyncs[nStorageSyncCount].group_name,
 			clientInfo.pGroup->group_name);
 		strcpy(pStorageSyncs[nStorageSyncCount].id, pStorage->id);
 		fc_safe_strcpy(pStorageSyncs[nStorageSyncCount].
@@ -1474,7 +1474,7 @@ static int tracker_load_storages_new(FDFSGroups *pGroups, const char *data_path)
             pStorageSyncs = pNewStorageSyncs;
 		}
 
-		strcpy(pStorageSyncs[nStorageSyncCount].group_name, \
+		strcpy(pStorageSyncs[nStorageSyncCount].group_name,
 			clientInfo.pGroup->group_name);
 		strcpy(pStorageSyncs[nStorageSyncCount].id, pStorage->id);
 		fc_safe_strcpy(pStorageSyncs[nStorageSyncCount].
@@ -1581,23 +1581,22 @@ static int tracker_load_sync_timestamps(FDFSGroups *pGroups, const char *data_pa
         fc_trim(fields[1]);
 		fc_safe_strcpy(group_name, fields[0]);
 		fc_safe_strcpy(src_storage_id, fields[1]);
-		if (strcmp(group_name, previous_group_name) != 0 || \
+		if (strcmp(group_name, previous_group_name) != 0 ||
 			pGroup == NULL)
 		{
-			if ((pGroup=tracker_mem_get_group_ex(pGroups, \
+			if ((pGroup=tracker_mem_get_group_ex(pGroups,
 						group_name)) == NULL)
 			{
-				logError("file: "__FILE__", line: %d, " \
-					"in the file \"%s/%s\", " \
-					"group \"%s\" is not found", \
-					__LINE__, data_path, \
-					STORAGE_SYNC_TIMESTAMP_FILENAME_STR, \
+				logError("file: "__FILE__", line: %d, "
+					"in the file \"%s/%s\", group \"%s\" "
+                    "is not found", __LINE__, data_path,
+					STORAGE_SYNC_TIMESTAMP_FILENAME_STR,
 					group_name);
 				result = errno != 0 ? errno : ENOENT;
 				break;
 			}
 
-			strcpy(previous_group_name, group_name);
+			fc_safe_strcpy(previous_group_name, group_name);
 			src_index = 0;
 		}
 		
@@ -3487,14 +3486,14 @@ static void tracker_mem_insert_into_sorted_groups(FDFSGroups *pGroups, \
 	*ppGroup = pTargetGroup;
 }
 
-FDFSGroupInfo *tracker_mem_get_group_ex(FDFSGroups *pGroups, \
+FDFSGroupInfo *tracker_mem_get_group_ex(FDFSGroups *pGroups,
 		const char *group_name)
 {
 	FDFSGroupInfo target_groups;
 	FDFSGroupInfo *pTargetGroups;
 	FDFSGroupInfo **ppGroup;
 
-	strcpy(target_groups.group_name, group_name);
+	fc_safe_strcpy(target_groups.group_name, group_name);
 	pTargetGroups = &target_groups;
 	ppGroup = (FDFSGroupInfo **)bsearch(&pTargetGroups,
 			pGroups->sorted_groups, pGroups->count,
@@ -3553,7 +3552,7 @@ static int tracker_mem_add_group_ex(FDFSGroups *pGroups,
 			break;
 		}
 
-		strcpy(pGroup->group_name, group_name);
+		fc_safe_strcpy(pGroup->group_name, group_name);
 		tracker_mem_insert_into_sorted_groups(pGroups, pGroup);
 		pGroups->count++;
 
@@ -3592,7 +3591,7 @@ static inline FDFSStorageDetail *get_readable_storage_by_id(
     FDFSStorageDetail *pTargetStorage;
     FDFSStorageDetail **ppStorageServer;
 
-    strcpy(target_storage.id, id);
+    fc_safe_strcpy(target_storage.id, id);
     pTargetStorage = &target_storage;
     ppStorageServer = (FDFSStorageDetail **)bsearch(&pTargetStorage,
             pGroup->readable_storages.servers, pGroup->readable_storages.count,
@@ -3614,7 +3613,7 @@ static inline FDFSStorageDetail *get_writable_active_storage_by_id(
     FDFSStorageDetail *pTargetStorage;
     FDFSStorageDetail **ppStorageServer;
 
-    strcpy(target_storage.id, id);
+    fc_safe_strcpy(target_storage.id, id);
     pTargetStorage = &target_storage;
     ppStorageServer = (FDFSStorageDetail **)bsearch(&pTargetStorage,
             pGroup->writable_storages.servers, pGroup->writable_storages.count,
@@ -3707,7 +3706,7 @@ FDFSStorageDetail *tracker_mem_get_storage(FDFSGroupInfo *pGroup,
 	FDFSStorageDetail *pTargetStorage;
 	FDFSStorageDetail **ppStorageServer;
 
-	strcpy(target_storage.id, id);
+	fc_safe_strcpy(target_storage.id, id);
 	pTargetStorage = &target_storage;
 	ppStorageServer = (FDFSStorageDetail **)bsearch(
             &pTargetStorage, pGroup->sorted_servers,
@@ -4110,7 +4109,7 @@ static int _tracker_mem_add_storage(FDFSGroupInfo *pGroup,
     {
         multi_ip.count = 1;
         multi_ip.index = 0;
-        strcpy(multi_ip.ips[0].address, ip_addr);
+        fc_safe_strcpy(multi_ip.ips[0].address, ip_addr);
     }
 
 	if (id != NULL)
