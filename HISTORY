@@ -1,3 +1,5 @@
+Version 6.18.4  2026-12-15
+ * fix packet overflows stack buffers reported by HoYeon Kuk
 
 Version 6.18.3  2026-12-10
  * use libfastcommon V1.90 and libserverframe 1.2.18

@@ -741,7 +741,7 @@ static int tracker_deal_notify_next_leader(struct fast_task_info *pTask)
 	}
 
 	pTask->send.ptr->length = sizeof(TrackerHeader);
-	strcpy(leader.ip_addr, ipAndPort[0]);
+	fc_safe_strcpy(leader.ip_addr, ipAndPort[0]);
 	leader.port = atoi(ipAndPort[1]);
 	server_index = get_tracker_server_index(
             leader.ip_addr, leader.port);
@@ -809,7 +809,7 @@ static int tracker_deal_commit_next_leader(struct fast_task_info *pTask)
 	}
 
 	pTask->send.ptr->length = sizeof(TrackerHeader);
-	strcpy(leader.ip_addr, ipAndPort[0]);
+	fc_safe_strcpy(leader.ip_addr, ipAndPort[0]);
 	leader.port = atoi(ipAndPort[1]);
 	server_index = get_tracker_server_index(
             leader.ip_addr, leader.port);
