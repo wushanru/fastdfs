@@ -172,7 +172,7 @@ int main(int argc, char **argv)
 		result = download_range_test(file_entries[file_index].file_id, 
 			files[file_type].bytes, range_type, storage_ip);
 		gettimeofday(&tv_end, NULL);
-		time_used = TIME_SUB_MS(tv_end, tv_start);
+		time_used = TIME_SUB_US(tv_end, tv_start);
 		files[file_type].time_used[range_type] += time_used;
 
 		add_to_storage_stat(storage_ip, result, time_used);

@@ -186,7 +186,7 @@ int main(int argc, char **argv)
             storage_ip, &port);
 
 		gettimeofday(&tv_end, NULL);
-		time_used = TIME_SUB_MS(tv_end, tv_start);
+		time_used = TIME_SUB_US(tv_end, tv_start);
 		appends[append_index].time_used += time_used;
 
 		if (result == 0)

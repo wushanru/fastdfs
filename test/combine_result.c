@@ -8,12 +8,13 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include "fastcommon/common_define.h"
+#include "fastcommon/shared_func.h"
 #include "test_types.h"
 #include "common_func.h"
 
 static int proccess_count;
 
-static int combine_stat_overall(int *ptotal_count, int *psuccess_count, int *ptime_used);
+static int combine_stat_overall(int *ptotal_count, int *psuccess_count, int64_t *ptime_used);
 static int combine_stat_by(const char *file_prefix, EntryStat *stats, const int max_entries, int *entry_count);
 static void print_stat_by(EntryStat *stats, const int entry_count);
 
@@ -21,12 +22,14 @@ int main(int argc, char **argv)
 {
 	EntryStat stats[FILE_TYPE_COUNT];
 	int entry_count;
-	int time_used;
+	int64_t time_used;  //in microsecond (us)
 	int total_count;
 	int success_count;
 	int i;
 	int bytes;
 	int64_t total_bytes;
+    char time_used_buff[32];
+    char time_avg_buff[32];
 
 	if (argc < 2)
 	{
@@ -45,14 +48,28 @@ int main(int argc, char **argv)
 	success_count = 0;
 	time_used = 0;
 	combine_stat_overall(&total_count, &success_count, &time_used);
-	printf("total_count=%d, success_count=%d, success ratio: %.2f%% time_used=%ds, avg time used: %dms, QPS=%.2f\n\n", 
-		total_count, success_count, total_count > 0 ? 100.00 * success_count / total_count : 0.00, 
-		time_used, total_count > 0 ? time_used * 1000 / total_count : 0, 
-		time_used == 0 ? 0 : (double)success_count / time_used);
+
+    long_to_comma_str(time_used / 1000, time_used_buff);
+    if (total_count > 0)
+    {
+        long_to_comma_str(time_used / total_count, time_avg_buff);
+    }
+    else
+    {
+        time_avg_buff[0] = '0';
+        time_avg_buff[1] = '\0';
+    }
+
+	printf("total_count=%d, success_count=%d, success ratio: %.2f%%, "
+            "time_used=%s ms, avg time used: %s us, QPS=%.2f\n\n",
+		total_count, success_count, total_count > 0 ? 100.00 *
+        success_count / total_count : 0.00, time_used_buff,
+        time_avg_buff, time_used == 0 ? 0 : (double)
+        success_count * 1000 * 1000 / time_used);
 
 	if (combine_stat_by(STAT_FILENAME_BY_FILE_TYPE, stats, FILE_TYPE_COUNT, &entry_count) == 0)
 	{
-		printf("file_type total_count success_count time_used(s) avg(ms) QPS success_ratio\n");
+		printf("file_type total_count success_count time_used(ms) avg(us) QPS success_ratio\n");
 		print_stat_by(stats, entry_count);
 		printf("\n");
 	}
@@ -98,7 +115,7 @@ int main(int argc, char **argv)
 
 	if (combine_stat_by(STAT_FILENAME_BY_STORAGE_IP, stats, FILE_TYPE_COUNT, &entry_count) == 0)
 	{
-		printf("host total_count success_count time_used(s) avg(ms) QPS success_ratio\n");
+		printf("host total_count success_count time_used(ms) avg(us) QPS success_ratio\n");
 		print_stat_by(stats, entry_count);
 		printf("\n");
 	}
@@ -110,16 +127,25 @@ static void print_stat_by(EntryStat *stats, const int entry_count)
 {
 	EntryStat *pEntry;
 	EntryStat *pEnd;
-	int seconds;
+    char time_used_buff[32];
+    char time_avg_buff[32];
 
 	pEnd = stats + entry_count;
 	for (pEntry=stats; pEntry<pEnd; pEntry++)
 	{
-		seconds = pEntry->time_used / 1000;
-		printf("%s %d %d %d %d %.2f %.2f\n", pEntry->id, pEntry->total_count, 
-			pEntry->success_count, (int)(pEntry->time_used / 1000), 
-			pEntry->total_count == 0 ? 0 : (int)(pEntry->time_used / pEntry->total_count), 
-			seconds == 0 ? 0 : (double)pEntry->success_count / seconds, 
+        long_to_comma_str(pEntry->time_used / 1000, time_used_buff);
+        if (pEntry->total_count > 0)
+        {
+            long_to_comma_str(pEntry->time_used / pEntry->total_count, time_avg_buff);
+        }
+        else
+        {
+            time_avg_buff[0] = '0';
+            time_avg_buff[1] = '\0';
+        }
+		printf("%s %d %d %s %s %.2f %.2f\n", pEntry->id, pEntry->total_count,
+			pEntry->success_count, time_used_buff, time_avg_buff,
+			pEntry->time_used == 0 ? 0 : (double)pEntry->success_count * 1000 * 1000 / pEntry->time_used,
 			pEntry->total_count > 0 ? 100.00 * pEntry->success_count / pEntry->total_count : 0.00);
 	}
 }
@@ -219,7 +245,7 @@ static int combine_stat_by(const char *file_prefix, EntryStat *stats, const int 
 	return 0;
 }
 
-static int combine_stat_overall(int *ptotal_count, int *psuccess_count, int *ptime_used)
+static int combine_stat_overall(int *ptotal_count, int *psuccess_count, int64_t *ptime_used)
 {
 	char filename[64];
 	FILE *fp;

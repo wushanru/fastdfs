@@ -159,7 +159,7 @@ int main(int argc, char **argv)
             *storage_ip = '\0';
             result = file_exist_test(target_file_id, pCase->expect_exist, storage_ip);
             gettimeofday(&tv_end, NULL);
-            time_used = TIME_SUB_MS(tv_end, tv_start);
+            time_used = TIME_SUB_US(tv_end, tv_start);
             pCase->time_used += time_used;
             files[file_type].time_used += time_used;
 

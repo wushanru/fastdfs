@@ -176,7 +176,7 @@ int main(int argc, char **argv)
 		result = upload_file(files[file_index].file_buff,
                 files[file_index].bytes, file_id, storage_ip, &port);
 		gettimeofday(&tv_end, NULL);
-		time_used = TIME_SUB_MS(tv_end, tv_start);
+		time_used = TIME_SUB_US(tv_end, tv_start);
 
 		if (result == 0) //upload success
 		{
@@ -184,7 +184,7 @@ int main(int argc, char **argv)
 			gettimeofday(&tv_start, NULL);
 			result = set_metadata_test(file_id, storage_ip);
 			gettimeofday(&tv_end, NULL);
-			time_used += TIME_SUB_MS(tv_end, tv_start);
+			time_used += TIME_SUB_US(tv_end, tv_start);
 
 			if (result == 0)
 			{
@@ -192,7 +192,7 @@ int main(int argc, char **argv)
 				gettimeofday(&tv_start, NULL);
 				result = get_metadata_test(file_id, storage_ip);
 				gettimeofday(&tv_end, NULL);
-				time_used += TIME_SUB_MS(tv_end, tv_start);
+				time_used += TIME_SUB_US(tv_end, tv_start);
 			}
 
 			// Delete the test file

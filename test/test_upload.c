@@ -23,7 +23,7 @@ typedef struct {
 	int upload_count;
 	int success_count;  //success upload count
 	int fd;   //file description
-	int64_t time_used;  //unit: ms
+	int64_t time_used;  //unit: us
 	char *file_buff; //file content
 } TestFileInfo;
 
@@ -54,6 +54,7 @@ static TestFileInfo files[FILE_TYPE_COUNT] = {
 static StorageStat storages[MAX_STORAGE_COUNT];
 static int storage_count = 0;
 static time_t start_time;
+static int64_t start_time_us;
 static int total_count = 0;
 static int success_count = 0;
 static FILE *fpSuccess = NULL;
@@ -144,6 +145,7 @@ int main(int argc, char **argv)
 	memset(storage_ip, 0, sizeof(storage_ip));
 
 	start_time = time(NULL);
+    start_time_us = get_current_time_us();
 	srand(SRAND_SEED);
 	result = 0;
 	total_count = 0;
@@ -173,7 +175,7 @@ int main(int argc, char **argv)
 
 		result = upload_file(files[file_index].file_buff, files[file_index].bytes, file_id, storage_ip, &port);
 		gettimeofday(&tv_end, NULL);
-		time_used = TIME_SUB_MS(tv_end, tv_start);
+		time_used = TIME_SUB_US(tv_end, tv_start);
 		files[file_index].time_used += time_used;
 
 		add_to_storage_stat(storage_ip, port, result, time_used);
@@ -239,7 +241,7 @@ static int save_stats_by_file_type()
 		return errno != 0 ? errno : EPERM;
 	}
 
-	fprintf(fp, "#file_type total_count success_count time_used(ms)\n");
+	fprintf(fp, "#file_type total_count success_count time_used(us)\n");
 	for (k=0; k<FILE_TYPE_COUNT; k++)
 	{
 		fprintf(fp, "%s %d %d %"PRId64"\n", \
@@ -265,7 +267,7 @@ static int save_stats_by_storage_ip()
 		return errno != 0 ? errno : EPERM;
 	}
 
-	fprintf(fp, "#ip_addr total_count success_count time_used(ms)\n");
+	fprintf(fp, "#ip_addr total_count success_count time_used(us)\n");
 	for (k=0; k<storage_count; k++)
 	{
 		fprintf(fp, "%s:%u %d %d %"PRId64"\n",
@@ -290,8 +292,9 @@ static int save_stats_by_overall()
 		return errno != 0 ? errno : EPERM;
 	}
 
-	fprintf(fp, "#total_count success_count  time_used(s)\n");
-	fprintf(fp, "%d %d %d\n", total_count, success_count, (int)(time(NULL) - start_time));
+	fprintf(fp, "#total_count success_count time_used(us)\n");
+	fprintf(fp, "%d %d %"PRId64"\n", total_count, success_count,
+            get_current_time_us() - start_time_us);
 
 	fclose(fp);
 	return 0;
