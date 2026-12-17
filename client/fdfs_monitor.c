@@ -374,9 +374,10 @@ static int list_storages(FDFSGroupStat *pGroupStat)
         }
         if (pStorage < pStorageEnd)  //found trunk server
         {
-            printf( "current trunk server = %s (%s)\n"
+            printf( "current trunk server = %s (%s:%u)\n"
                     "current trunk file id = %d\n\n",
                     pStorage->id, pStorage->ip_addr,
+                    pStorage->storage_port,
                     pGroupStat->current_trunk_file_id);
         }
         else
