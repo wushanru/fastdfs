@@ -492,8 +492,8 @@ int trunk_file_stat_func_ex(const FDFSStorePaths *pStorePaths, \
 	int result;
 	int src_store_path_index;
 	int src_filename_len;
-	char src_filename[128];
-	char src_true_filename[128];
+	char src_filename[FDFS_FILENAME_MAX_SIZE];
+	char src_true_filename[FDFS_FILENAME_MAX_SIZE];
 
 	result = trunk_file_do_lstat_func_ex(pStorePaths, store_path_index, \
 		true_filename, filename_len, stat_func, \
@@ -568,7 +568,7 @@ int trunk_file_do_lstat_func_ex(const FDFSStorePaths *pStorePaths,
 	FDFSTrunkHeader *pTrunkHeader, int *pfd)
 {
 	char full_filename[MAX_PATH_SIZE];
-	char buff[128];
+	char buff[FDFS_FILENAME_MAX_SIZE];
 	char pack_buff[FDFS_TRUNK_FILE_HEADER_SIZE];
 	int64_t file_size;
 	int buff_len;

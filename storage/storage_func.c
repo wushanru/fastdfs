@@ -2686,7 +2686,7 @@ int storage_logic_to_local_full_filename(const char *logic_filename,
 {
     int result;
     int filename_len;
-	char true_filename[128];
+	char true_filename[FDFS_FILENAME_MAX_SIZE];
 
     filename_len = logic_filename_len;
 	if ((result=storage_split_filename_ex(logic_filename,

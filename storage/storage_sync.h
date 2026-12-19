@@ -62,9 +62,9 @@ typedef struct
 {
 	time_t timestamp;
 	char op_type;
-	char filename[128];  //filename with path index prefix which should be trimmed
-	char true_filename[128]; //pure filename
-	char src_filename[128];  //src filename with path index prefix
+	char filename[FDFS_FILENAME_MAX_SIZE];  //filename with path index prefix which should be trimmed
+	char true_filename[FDFS_FILENAME_MAX_SIZE]; //pure filename
+	char src_filename[FDFS_FILENAME_MAX_SIZE];  //src filename with path index prefix
 	int filename_len;
 	int true_filename_len;
 	int src_filename_len;

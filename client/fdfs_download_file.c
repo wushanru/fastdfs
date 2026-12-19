@@ -22,7 +22,7 @@ int main(int argc, char *argv[])
 	char *local_filename;
 	ConnectionInfo *pTrackerServer;
 	int result;
-	char file_id[128];
+	char file_id[FDFS_FILENAME_MAX_SIZE];
 	int64_t file_size;
 	int64_t file_offset;
 	int64_t download_bytes;

@@ -65,7 +65,7 @@ int main(int argc, char *argv[])
 	FDFSMetaData meta_list[32];
 	int meta_count;
 	char token[32 + 1];
-	char file_id[128];
+	char file_id[FDFS_FILENAME_MAX_SIZE];
 	char file_url[256];
 	char szDatetime[20];
 	int url_len;

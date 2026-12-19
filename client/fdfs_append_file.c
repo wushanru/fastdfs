@@ -22,7 +22,7 @@ int main(int argc, char *argv[])
 	char *local_filename;
 	ConnectionInfo *pTrackerServer;
 	int result;
-	char appender_file_id[128];
+	char appender_file_id[FDFS_FILENAME_MAX_SIZE];
 	
 	if (argc < 4)
 	{

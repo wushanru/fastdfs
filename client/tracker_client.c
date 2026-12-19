@@ -1194,7 +1194,8 @@ int tracker_do_query_storage(ConnectionInfo *pTrackerServer,
 	TrackerHeader *pHeader;
 	ConnectionInfo *conn;
 	bool new_connection;
-	char out_buff[sizeof(TrackerHeader) + FDFS_GROUP_NAME_MAX_LEN + 128];
+	char out_buff[sizeof(TrackerHeader) + FDFS_GROUP_NAME_MAX_LEN +
+        FDFS_FILENAME_MAX_SIZE];
 	char in_buff[sizeof(TrackerHeader) +
         TRACKER_QUERY_STORAGE_FETCH_IPV6_BODY_LEN];
     char formatted_ip[FORMATTED_IP_SIZE];
@@ -1285,7 +1286,8 @@ int tracker_query_storage_list(ConnectionInfo *pTrackerServer,
 	ConnectionInfo *pServerEnd;
 	ConnectionInfo *conn;
 	bool new_connection;
-	char out_buff[sizeof(TrackerHeader) + FDFS_GROUP_NAME_MAX_LEN + 128];
+	char out_buff[sizeof(TrackerHeader) + FDFS_GROUP_NAME_MAX_LEN +
+        FDFS_FILENAME_MAX_SIZE];
 	char in_buff[sizeof(TrackerHeader) +
 		TRACKER_QUERY_STORAGE_FETCH_IPV6_BODY_LEN +
 		FDFS_MAX_SERVERS_EACH_GROUP * (IPV6_ADDRESS_SIZE +

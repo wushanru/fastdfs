@@ -21,7 +21,7 @@ int main(int argc, char *argv[])
 	char *conf_filename;
 	ConnectionInfo *pTrackerServer;
 	int result;
-	char file_id[128];
+	char file_id[FDFS_FILENAME_MAX_SIZE];
 	
 	if (argc < 3)
 	{

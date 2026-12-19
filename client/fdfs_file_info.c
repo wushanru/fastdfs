@@ -30,7 +30,7 @@ int main(int argc, char *argv[])
 {
 	char *conf_filename;
     const char *file_type_str;
-	char file_id[128];
+	char file_id[FDFS_FILENAME_MAX_SIZE];
 	int result;
     int ch;
     char flags;

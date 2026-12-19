@@ -68,7 +68,7 @@ int main(int argc, char *argv[])
 	FDFSMetaData *pMetaList;
     char formatted_ip[FORMATTED_IP_SIZE];
 	char token[32 + 1];
-	char file_id[128];
+	char file_id[FDFS_FILENAME_MAX_SIZE];
 	char file_url[256];
 	char szDatetime[20];
 	int url_len;

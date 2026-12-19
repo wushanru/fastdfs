@@ -31,7 +31,7 @@ int main(int argc, char *argv[])
 	int result;
 	int store_path_index;
 	ConnectionInfo storageServer;
-	char file_id[128];
+	char file_id[FDFS_FILENAME_MAX_SIZE];
 	
 	if (argc < 3)
 	{

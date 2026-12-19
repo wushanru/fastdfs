@@ -1,6 +1,9 @@
-Version 6.18.4  2026-12-16
+Version 6.18.4  2026-12-19
  * fix packet overflows stack buffers reported by HoYeon Kuk
  * test programs record time_used by microsecond instead of millisecond
+ * fix storage service: unauthenticated stack buffer overflow in the filename
+   of four commands: download, get-metadata, delete and query-file-info,
+   reported by Weicheng Lin, Laile Xi, Kejin Xu, Hongsong Zhu
 
 Version 6.18.3  2026-12-10
  * use libfastcommon V1.90 and libserverframe 1.2.18

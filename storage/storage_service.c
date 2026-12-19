@@ -174,7 +174,7 @@ static int storage_service_upload_file_done(struct fast_task_info *pTask);
 
 typedef struct
 {
-	char src_true_filename[128];
+	char src_true_filename[FDFS_FILENAME_MAX_SIZE];
 	char src_file_sig[64];
 	int src_file_sig_len;
 } SourceFileInfo;
@@ -817,7 +817,7 @@ static int storage_do_delete_meta_file(struct fast_task_info *pTask)
 	StorageFileContext *pFileContext;
 	GroupArray *pGroupArray;
 	char meta_filename[MAX_PATH_SIZE + 256];
-	char true_filename[128];
+	char true_filename[FDFS_FILENAME_MAX_SIZE];
 	char value[128];
 	FDHTKeyInfo key_info_fid;
 	FDHTKeyInfo key_info_ref;
@@ -2274,9 +2274,9 @@ static int storage_service_upload_file_done(struct fast_task_info *pTask)
 	int64_t file_size;
 	int64_t file_size_in_name;
 	time_t end_time;
-	char new_fname2log[128];
+	char new_fname2log[FDFS_FILENAME_MAX_SIZE];
 	char new_full_filename[MAX_PATH_SIZE+64];
-	char new_filename[128];
+	char new_filename[FDFS_FILENAME_MAX_SIZE];
 	int new_filename_len;
     int fname2log_len;
 
@@ -2375,8 +2375,8 @@ static int storage_service_upload_file_done(struct fast_task_info *pTask)
 
 	if ((pFileContext->extra_info.upload.file_type & _FILE_TYPE_SLAVE))
 	{
-		char true_filename[128];
-		char filename[128];
+		char true_filename[FDFS_FILENAME_MAX_SIZE];
+		char filename[FDFS_FILENAME_MAX_SIZE];
 		int master_store_path_index;
 		int master_filename_len = strlen(pFileContext->extra_info. \
 						upload.master_filename);
@@ -2573,7 +2573,7 @@ static int storage_service_upload_file_done(struct fast_task_info *pTask)
 		}
 		else if (result == ENOENT)
 		{
-			char src_filename[128];
+			char src_filename[FDFS_FILENAME_MAX_SIZE];
 			FDHTKeyInfo ref_count_key;
 
 			filename_len = fc_safe_strcpy(src_filename, new_fname2log);
@@ -3154,8 +3154,8 @@ static int storage_server_set_metadata(struct fast_task_info *pTask)
 	int64_t nInPackLen;
 	FDFSTrunkHeader trunkHeader;
 	char group_name[FDFS_GROUP_NAME_MAX_LEN + 1];
-	char filename[128];
-	char true_filename[128];
+	char filename[FDFS_FILENAME_MAX_SIZE];
+	char true_filename[FDFS_FILENAME_MAX_SIZE];
 	char *p;
 	char *meta_buff;
 	int meta_bytes;
@@ -3540,8 +3540,8 @@ static int storage_server_query_file_info(struct fast_task_info *pTask)
 	char *in_buff;
 	char *filename;
 	char group_name[FDFS_GROUP_NAME_MAX_LEN + 1];
-	char true_filename[128];
-	char src_filename[MAX_PATH_SIZE + 128];
+	char true_filename[FDFS_FILENAME_MAX_SIZE];
+	char src_filename[MAX_PATH_SIZE + FDFS_FILENAME_MAX_SIZE];
 	struct stat file_lstat;
 	struct stat file_stat;
 	FDFSTrunkFullInfo trunkInfo;
@@ -3570,14 +3570,14 @@ static int storage_server_query_file_info(struct fast_task_info *pTask)
 	}
 
 	filename_len = nInPackLen - FDFS_GROUP_NAME_MAX_LEN;
-	if (filename_len >= sizeof(pClientInfo->file_context.fname2log.str))
+	if (filename_len >= sizeof(true_filename))
 	{
-		logError("file: "__FILE__", line: %d, " \
-			"cmd=%d, client ip: %s, filename length: %d" \
-			" is not correct, expect length < %d", __LINE__, \
-			STORAGE_PROTO_CMD_QUERY_FILE_INFO, \
-			pTask->client_ip, filename_len, \
-			(int)sizeof(pClientInfo->file_context.fname2log.str));
+		logError("file: "__FILE__", line: %d, "
+			"cmd=%d, client ip: %s, filename length: %d"
+			" is not correct, expect length < %d", __LINE__,
+			STORAGE_PROTO_CMD_QUERY_FILE_INFO,
+			pTask->client_ip, filename_len,
+            (int)sizeof(true_filename));
 		return EINVAL;
 	}
 
@@ -3585,7 +3585,7 @@ static int storage_server_query_file_info(struct fast_task_info *pTask)
 	filename = in_buff + FDFS_GROUP_NAME_MAX_LEN;
 	*(filename + filename_len) = '\0';
 
-	STORAGE_ACCESS_STRCPY_FNAME2LOG(filename, filename_len, \
+	STORAGE_ACCESS_STRCPY_FNAME2LOG(filename, filename_len,
 			pClientInfo);
 
     flags = ((TrackerHeader *)pTask->recv.ptr->data)->status;
@@ -3640,7 +3640,7 @@ static int storage_server_query_file_info(struct fast_task_info *pTask)
 	{
 		if (IS_TRUNK_FILE_BY_ID(trunkInfo))
 		{
-		char src_true_filename[128];
+		char src_true_filename[FDFS_FILENAME_MAX_SIZE];
 		int src_filename_len;
 		int src_store_path_index;
 
@@ -3692,7 +3692,7 @@ static int storage_server_query_file_info(struct fast_task_info *pTask)
 		}
 		else
 		{
-            char full_filename[MAX_PATH_SIZE + 128];
+            char full_filename[MAX_PATH_SIZE + FDFS_FILENAME_MAX_SIZE];
 
             fc_get_one_subdir_full_filename(
                     FDFS_STORE_PATH_STR(store_path_index),
@@ -4506,7 +4506,7 @@ static int storage_upload_file(struct fast_task_info *pTask, bool bAppenderFile)
 	StorageFileContext *pFileContext;
 	DisconnectCleanFunc clean_func;
 	char *p;
-	char filename[128];
+	char filename[FDFS_FILENAME_MAX_SIZE];
 	char file_ext_name[FDFS_FILE_PREFIX_MAX_LEN + 1];
 	int64_t nInPackLen;
 	int64_t file_offset;
@@ -4818,7 +4818,7 @@ static void calc_crc32_done_callback_for_regenerate(
     StorageFileInfoForCRC32 *crc32_file_info;
 	StorageFileContext *pFileContext;
 	TrackerHeader *pHeader;
-    char full_filename[MAX_PATH_SIZE + 128];
+    char full_filename[MAX_PATH_SIZE + FDFS_FILENAME_MAX_SIZE];
 	int result;
 
 	pClientInfo = (StorageClientInfo *)pTask->arg;
@@ -4829,7 +4829,7 @@ static void calc_crc32_done_callback_for_regenerate(
 	if (err_no == 0)
     {
         char *formatted_ext_name;
-        char filename[128];
+        char filename[FDFS_FILENAME_MAX_SIZE];
         int filename_len;
 
         *filename = '\0';
@@ -4866,7 +4866,7 @@ static void calc_crc32_done_callback_for_regenerate(
                 {
                     int logic_file_len;
                     int binlog_len;
-                    char logic_filename[128];
+                    char logic_filename[FDFS_FILENAME_MAX_SIZE];
                     char binlog_msg[256];
                     char *p;
 
@@ -4957,8 +4957,8 @@ static int storage_server_regenerate_appender_filename(struct fast_task_info *pT
 	StorageFileContext *pFileContext;
     FDFSTrunkFullInfo *pTrunkInfo;
 	char *p;
-	char appender_filename[128];
-	char true_filename[128];
+	char appender_filename[FDFS_FILENAME_MAX_SIZE];
+	char true_filename[FDFS_FILENAME_MAX_SIZE];
 	struct stat stat_buf;
 	int appender_filename_len;
 	int64_t nInPackLen;
@@ -5018,8 +5018,8 @@ static int storage_append_file(struct fast_task_info *pTask)
 	StorageClientInfo *pClientInfo;
 	StorageFileContext *pFileContext;
 	char *p;
-	char appender_filename[128];
-	char true_filename[128];
+	char appender_filename[FDFS_FILENAME_MAX_SIZE];
+	char true_filename[FDFS_FILENAME_MAX_SIZE];
 	struct stat stat_buf;
 	int appender_filename_len;
 	int64_t nInPackLen;
@@ -5124,8 +5124,8 @@ static int storage_modify_file(struct fast_task_info *pTask)
 	StorageClientInfo *pClientInfo;
 	StorageFileContext *pFileContext;
 	char *p;
-	char appender_filename[128];
-	char true_filename[128];
+	char appender_filename[FDFS_FILENAME_MAX_SIZE];
+	char true_filename[FDFS_FILENAME_MAX_SIZE];
 	struct stat stat_buf;
 	int appender_filename_len;
 	int64_t nInPackLen;
@@ -5251,7 +5251,7 @@ static int storage_do_truncate_file(struct fast_task_info *pTask)
 	StorageClientInfo *pClientInfo;
 	StorageFileContext *pFileContext;
 	char *p;
-	char appender_filename[128];
+	char appender_filename[FDFS_FILENAME_MAX_SIZE];
 	char decode_buff[64];
 	struct stat stat_buf;
 	int appender_filename_len;
@@ -5432,9 +5432,9 @@ static int storage_upload_slave_file(struct fast_task_info *pTask)
 	StorageFileContext *pFileContext;
 	FDFSTrunkHeader trunkHeader;
 	char *p;
-	char filename[128];
-	char master_filename[128];
-	char true_filename[128];
+	char filename[FDFS_FILENAME_MAX_SIZE];
+	char master_filename[FDFS_FILENAME_MAX_SIZE];
+	char true_filename[FDFS_FILENAME_MAX_SIZE];
 	char prefix_name[FDFS_FILE_PREFIX_MAX_LEN + 1];
 	char file_ext_name[FDFS_FILE_PREFIX_MAX_LEN + 1];
 	char reserved_space_str[32];
@@ -5671,8 +5671,8 @@ static int storage_sync_copy_file(struct fast_task_info *pTask, \
 	DisconnectCleanFunc clean_func;
 	FDFSTrunkHeader trunkHeader;
 	char *p;
-	char true_filename[128];
-	char filename[128];
+	char true_filename[FDFS_FILENAME_MAX_SIZE];
+	char filename[FDFS_FILENAME_MAX_SIZE];
 	int filename_len;
 	int64_t nInPackLen;
 	int64_t file_bytes;
@@ -6014,7 +6014,7 @@ static int storage_sync_append_file(struct fast_task_info *pTask)
 	StorageFileContext *pFileContext;
 	TaskDealFunc deal_func;
 	char *p;
-	char filename[128];
+	char filename[FDFS_FILENAME_MAX_SIZE];
 	bool need_write_file;
 	int filename_len;
 	int64_t nInPackLen;
@@ -6219,7 +6219,7 @@ static int storage_sync_modify_file(struct fast_task_info *pTask)
 	StorageFileContext *pFileContext;
 	TaskDealFunc deal_func;
 	char *p;
-	char filename[128];
+	char filename[FDFS_FILENAME_MAX_SIZE];
 	bool need_write_file;
 	int filename_len;
 	int64_t nInPackLen;
@@ -6394,7 +6394,7 @@ static int storage_sync_truncate_file(struct fast_task_info *pTask)
 	StorageClientInfo *pClientInfo;
 	StorageFileContext *pFileContext;
 	char *p;
-	char filename[128];
+	char filename[FDFS_FILENAME_MAX_SIZE];
 	int filename_len;
 	int64_t nInPackLen;
 	int64_t old_file_size;
@@ -6560,10 +6560,10 @@ static int storage_do_sync_link_file(struct fast_task_info *pTask)
 	FDFSTrunkHeader srcTrunkHeader;
 	FDFSTrunkHeader destTrunkHeader;
 	char group_name[FDFS_GROUP_NAME_MAX_LEN + 1];
-	char dest_filename[128];
-	char dest_true_filename[128];
-	char src_filename[128];
-	char src_true_filename[128];
+	char dest_filename[FDFS_FILENAME_MAX_SIZE];
+	char dest_true_filename[FDFS_FILENAME_MAX_SIZE];
+	char src_filename[FDFS_FILENAME_MAX_SIZE];
+	char src_true_filename[FDFS_FILENAME_MAX_SIZE];
 	char src_full_filename[MAX_PATH_SIZE];
 	char binlog_buff[256];
 	bool need_create_link;
@@ -6818,8 +6818,8 @@ static int storage_sync_link_file(struct fast_task_info *pTask)
 	StorageClientInfo *pClientInfo;
 	StorageFileContext *pFileContext;
 	char *p;
-	char dest_filename[128];
-	char dest_true_filename[128];
+	char dest_filename[FDFS_FILENAME_MAX_SIZE];
+	char dest_true_filename[FDFS_FILENAME_MAX_SIZE];
 	int64_t nInPackLen;
 	int dest_filename_len;
 	int src_filename_len;
@@ -6913,10 +6913,10 @@ static int storage_sync_rename_file(struct fast_task_info *pTask)
 	StorageClientInfo *pClientInfo;
 	StorageFileContext *pFileContext;
 	char *p;
-	char dest_filename[128];
+	char dest_filename[FDFS_FILENAME_MAX_SIZE];
 	char dest_full_filename[MAX_PATH_SIZE];
 	char src_full_filename[MAX_PATH_SIZE];
-	char src_filename[128];
+	char src_filename[FDFS_FILENAME_MAX_SIZE];
 	int64_t nInPackLen;
 	int dest_filename_len;
 	int src_filename_len;
@@ -7045,7 +7045,7 @@ static int storage_server_get_metadata(struct fast_task_info *pTask)
 	int result;
 	int store_path_index;
 	char group_name[FDFS_GROUP_NAME_MAX_LEN + 1];
-	char true_filename[128];
+	char true_filename[FDFS_FILENAME_MAX_SIZE];
 	struct stat stat_buf;
 	FDFSTrunkFullInfo trunkInfo;
 	FDFSTrunkHeader trunkHeader;
@@ -7098,9 +7098,19 @@ static int storage_server_get_metadata(struct fast_task_info *pTask)
 
 	filename = p;
 	filename_len = nInPackLen - FDFS_GROUP_NAME_MAX_LEN;
-	*(filename + filename_len) = '\0';
+    if (filename_len >= sizeof(true_filename))
+    {
+        logError("file: "__FILE__", line: %d, "
+                "cmd=%d, client ip: %s, filename length: %d"
+                " is not correct, expect length < %d", __LINE__,
+                STORAGE_PROTO_CMD_GET_METADATA,
+                pTask->client_ip, filename_len,
+                (int)sizeof(true_filename));
+        return EINVAL;
+    }
 
-	STORAGE_ACCESS_STRCPY_FNAME2LOG(filename, filename_len, \
+	*(filename + filename_len) = '\0';
+	STORAGE_ACCESS_STRCPY_FNAME2LOG(filename, filename_len,
 			pClientInfo);
 
 	if ((result=storage_split_filename_ex(filename, \
@@ -7176,7 +7186,7 @@ static int storage_server_download_file(struct fast_task_info *pTask)
 	int result;
 	int store_path_index;
 	char group_name[FDFS_GROUP_NAME_MAX_LEN + 1];
-	char true_filename[128];
+	char true_filename[FDFS_FILENAME_MAX_SIZE];
 	char *filename;
 	int filename_len;
 	int64_t file_offset;
@@ -7253,9 +7263,19 @@ static int storage_server_download_file(struct fast_task_info *pTask)
 
 	filename = p;
 	filename_len = nInPackLen - (16 + FDFS_GROUP_NAME_MAX_LEN);
-	*(filename + filename_len) = '\0';
+    if (filename_len >= sizeof(true_filename))
+    {
+        logError("file: "__FILE__", line: %d, "
+                "cmd=%d, client ip: %s, filename length: %d"
+                " is not correct, expect length < %d", __LINE__,
+                STORAGE_PROTO_CMD_DOWNLOAD_FILE,
+                pTask->client_ip, filename_len,
+                (int)sizeof(true_filename));
+        return EINVAL;
+    }
 
-	STORAGE_ACCESS_STRCPY_FNAME2LOG(filename, filename_len, \
+	*(filename + filename_len) = '\0';
+	STORAGE_ACCESS_STRCPY_FNAME2LOG(filename, filename_len,
 			pClientInfo);
 
 	if ((result=storage_split_filename_ex(filename, \
@@ -7491,7 +7511,7 @@ static int storage_sync_delete_file(struct fast_task_info *pTask)
 	char *p;
 	FDFSTrunkHeader trunkHeader;
 	struct stat stat_buf;
-	char true_filename[128];
+	char true_filename[FDFS_FILENAME_MAX_SIZE];
 	char *filename;
 	int filename_len;
 	int result;
@@ -7535,6 +7555,17 @@ static int storage_sync_delete_file(struct fast_task_info *pTask)
 
 	filename = p;
 	filename_len = nInPackLen - 16;
+    if (filename_len >= sizeof(true_filename))
+    {
+        logError("file: "__FILE__", line: %d, "
+                "cmd=%d, client ip: %s, filename length: %d"
+                " is not correct, expect length < %d", __LINE__,
+                STORAGE_PROTO_CMD_SYNC_DELETE_FILE,
+                pTask->client_ip, filename_len,
+                (int)sizeof(true_filename));
+        return EINVAL;
+    }
+
 	*(filename + filename_len) = '\0';
 	if ((result=storage_split_filename_ex(filename,
 		&filename_len, true_filename, &store_path_index)) != 0)
@@ -7607,7 +7638,7 @@ static int storage_server_delete_file(struct fast_task_info *pTask)
 	char *p;
 	FDFSTrunkHeader trunkHeader;
 	char group_name[FDFS_GROUP_NAME_MAX_LEN + 1];
-	char true_filename[128];
+	char true_filename[FDFS_FILENAME_MAX_SIZE];
 	char *filename;
 	int filename_len;
 	int true_filename_len;
@@ -7663,9 +7694,19 @@ static int storage_server_delete_file(struct fast_task_info *pTask)
 
 	filename = p;
 	filename_len = nInPackLen - FDFS_GROUP_NAME_MAX_LEN;
-	*(filename + filename_len) = '\0';
+    if (filename_len >= sizeof(true_filename))
+    {
+        logError("file: "__FILE__", line: %d, "
+                "cmd=%d, client ip: %s, filename length: %d"
+                " is not correct, expect length < %d", __LINE__,
+                STORAGE_PROTO_CMD_DELETE_FILE,
+                pTask->client_ip, filename_len,
+                (int)sizeof(true_filename));
+        return EINVAL;
+    }
 
-	STORAGE_ACCESS_STRCPY_FNAME2LOG(filename, filename_len, \
+	*(filename + filename_len) = '\0';
+	STORAGE_ACCESS_STRCPY_FNAME2LOG(filename, filename_len,
 		pClientInfo);
 
 	true_filename_len = filename_len;
@@ -7730,9 +7771,9 @@ static int storage_server_delete_file(struct fast_task_info *pTask)
 	if ((pFileContext->extra_info.upload.file_type & _FILE_TYPE_LINK) && \
 		storage_is_slave_file(filename, filename_len))
 	{
-		char full_filename[MAX_PATH_SIZE + 128];
-		char src_filename[MAX_PATH_SIZE + 128];
-		char src_fname2log[128];
+		char full_filename[MAX_PATH_SIZE + FDFS_FILENAME_MAX_SIZE];
+		char src_filename[MAX_PATH_SIZE + FDFS_FILENAME_MAX_SIZE];
+		char src_fname2log[FDFS_FILENAME_MAX_SIZE];
 		char *src_true_filename;
 		int src_filename_len;
 		int src_store_path_index;
@@ -7837,7 +7878,7 @@ static int storage_create_link_core(struct fast_task_info *pTask, \
 	FDFSTrunkFullInfo *pTrunkInfo;
 	int result;
 	struct stat stat_buf;
-	char true_filename[128];
+	char true_filename[FDFS_FILENAME_MAX_SIZE];
 	char full_filename[MAX_PATH_SIZE];
 	char binlog_buff[256];
     char *p;
@@ -8054,9 +8095,9 @@ static int storage_do_create_link(struct fast_task_info *pTask)
 	char group_name[FDFS_GROUP_NAME_MAX_LEN + 1];
 	char prefix_name[FDFS_FILE_PREFIX_MAX_LEN + 1];
 	char file_ext_name[FDFS_FILE_EXT_NAME_MAX_LEN + 1];
-	char src_filename[128];
-	char master_filename[128];
-	char filename[128];
+	char src_filename[FDFS_FILENAME_MAX_SIZE];
+	char master_filename[FDFS_FILENAME_MAX_SIZE];
+	char filename[FDFS_FILENAME_MAX_SIZE];
 	int src_filename_len;
 	int master_filename_len;
 	int filename_len;
@@ -8247,8 +8288,8 @@ static int storage_create_link(struct fast_task_info *pTask)
 	StorageClientInfo *pClientInfo;
 	StorageFileContext *pFileContext;
 	char *p;
-	char src_filename[128];
-	char src_true_filename[128];
+	char src_filename[FDFS_FILENAME_MAX_SIZE];
+	char src_true_filename[FDFS_FILENAME_MAX_SIZE];
 	int src_filename_len;
 	int result;
 	int store_path_index;

@@ -74,7 +74,7 @@ typedef struct
 	bool if_gen_filename;	  //if upload generate filename
 	char file_type;           //regular or link file
 	bool if_sub_path_alloced; //if sub path alloced since V3.0
-	char master_filename[128];
+	char master_filename[FDFS_FILENAME_MAX_SIZE];
 	char file_ext_name[FDFS_FILE_EXT_NAME_MAX_LEN + 1];
 	char formatted_ext_name[FDFS_FILE_EXT_NAME_MAX_LEN + 2];
 	char prefix_name[FDFS_FILE_PREFIX_MAX_LEN + 1];
@@ -98,7 +98,7 @@ typedef struct
 
 	/* FDFS logic filename to log not including group name */
     struct {
-        char str[128 + FDFS_STORAGE_META_FILE_EXT_LEN + 2];
+        char str[FDFS_FILENAME_MAX_SIZE + FDFS_STORAGE_META_FILE_EXT_LEN + 2];
         uint8_t len;
     } fname2log;
 

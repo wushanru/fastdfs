@@ -371,7 +371,7 @@ int storage_get_metadata(ConnectionInfo *pTrackerServer, \
 	TrackerHeader *pHeader;
 	int result;
 	ConnectionInfo storageServer;
-	char out_buff[sizeof(TrackerHeader)+FDFS_GROUP_NAME_MAX_LEN+128];
+	char out_buff[sizeof(TrackerHeader)+FDFS_GROUP_NAME_MAX_LEN+FDFS_FILENAME_MAX_SIZE];
     char formatted_ip[FORMATTED_IP_SIZE];
 	int64_t in_bytes;
 	int body_len;
@@ -473,7 +473,7 @@ int storage_query_file_info_ex(ConnectionInfo *pTrackerServer,
 	TrackerHeader *pHeader;
 	int result;
 	ConnectionInfo storageServer;
-	char out_buff[sizeof(TrackerHeader)+FDFS_GROUP_NAME_MAX_LEN+128];
+	char out_buff[sizeof(TrackerHeader)+FDFS_GROUP_NAME_MAX_LEN+FDFS_FILENAME_MAX_SIZE];
 	char in_buff[QUERY_FILE_INFO_IPV6_BODY_LEN];
     char formatted_ip[FORMATTED_IP_SIZE];
 	char buff[64];
@@ -615,7 +615,7 @@ int storage_delete_file(ConnectionInfo *pTrackerServer, \
 	TrackerHeader *pHeader;
 	int result;
 	ConnectionInfo storageServer;
-	char out_buff[sizeof(TrackerHeader)+FDFS_GROUP_NAME_MAX_LEN+128];
+	char out_buff[sizeof(TrackerHeader)+FDFS_GROUP_NAME_MAX_LEN+FDFS_FILENAME_MAX_SIZE];
     char formatted_ip[FORMATTED_IP_SIZE];
 	char in_buff[1];
 	char *pBuff;
@@ -701,7 +701,7 @@ int storage_do_download_file_ex(ConnectionInfo *pTrackerServer, \
 	TrackerHeader *pHeader;
 	int result;
 	ConnectionInfo storageServer;
-	char out_buff[sizeof(TrackerHeader)+FDFS_GROUP_NAME_MAX_LEN+128];
+	char out_buff[sizeof(TrackerHeader)+FDFS_GROUP_NAME_MAX_LEN+FDFS_FILENAME_MAX_SIZE];
     char formatted_ip[FORMATTED_IP_SIZE];
 	char *p;
 	int out_bytes;
@@ -883,7 +883,7 @@ int storage_upload_by_filename1_ex(ConnectionInfo *pTrackerServer, \
 		const int meta_count, const char *group_name, char *file_id)
 {
 	char new_group_name[FDFS_GROUP_NAME_MAX_LEN + 1];
-	char remote_filename[128];
+	char remote_filename[FDFS_FILENAME_MAX_SIZE];
 	int result;
 
 	if (group_name == NULL)
@@ -920,7 +920,7 @@ int storage_do_upload_file1(ConnectionInfo *pTrackerServer, \
 	const int meta_count, const char *group_name, char *file_id)
 {
 	char new_group_name[FDFS_GROUP_NAME_MAX_LEN + 1];
-	char remote_filename[128];
+	char remote_filename[FDFS_FILENAME_MAX_SIZE];
 	int result;
 
 	if (group_name == NULL)
@@ -978,7 +978,7 @@ int storage_do_upload_file(ConnectionInfo *pTrackerServer, \
 	char *p;
 	int64_t in_bytes;
 	int64_t total_send_bytes;
-	char in_buff[128];
+	char in_buff[FDFS_FILENAME_MAX_SIZE];
     char formatted_ip[FORMATTED_IP_SIZE];
 	char *pInBuff;
 	ConnectionInfo storageServer;
@@ -1219,7 +1219,7 @@ int storage_upload_by_callback1_ex(ConnectionInfo *pTrackerServer, \
 		const char *group_name, char *file_id)
 {
 	char new_group_name[FDFS_GROUP_NAME_MAX_LEN + 1];
-	char remote_filename[128];
+	char remote_filename[FDFS_FILENAME_MAX_SIZE];
 	int result;
 
 	if (group_name == NULL)
@@ -1317,7 +1317,7 @@ int storage_set_metadata(ConnectionInfo *pTrackerServer, \
 	int result;
 	ConnectionInfo storageServer;
 	char out_buff[sizeof(TrackerHeader)+2*FDFS_PROTO_PKG_LEN_SIZE+\
-			FDFS_GROUP_NAME_MAX_LEN+128];
+			FDFS_GROUP_NAME_MAX_LEN+FDFS_FILENAME_MAX_SIZE];
     char formatted_ip[FORMATTED_IP_SIZE];
 	char in_buff[1];
 	int64_t in_bytes;
@@ -1499,7 +1499,7 @@ int storage_client_create_link(ConnectionInfo *pTrackerServer, \
 	char out_buff[sizeof(TrackerHeader) + 4 * FDFS_PROTO_PKG_LEN_SIZE + \
 		FDFS_GROUP_NAME_MAX_LEN + FDFS_FILE_PREFIX_MAX_LEN + \
 		FDFS_FILE_EXT_NAME_MAX_LEN + 256];
-	char in_buff[128];
+	char in_buff[FDFS_FILENAME_MAX_SIZE];
     char formatted_ip[FORMATTED_IP_SIZE];
 	char *p;
 	int group_name_len;
@@ -1518,8 +1518,8 @@ int storage_client_create_link(ConnectionInfo *pTrackerServer, \
 	{
 		master_filename_len = 0;
 	}
-	if (src_filename_len >= 128 || src_file_sig_len > 64 || \
-		master_filename_len >= 128)
+	if (src_filename_len >= FDFS_FILENAME_MAX_SIZE || src_file_sig_len > 64 || \
+		master_filename_len >= FDFS_FILENAME_MAX_SIZE)
 	{
 		return EINVAL;
 	}
@@ -1748,7 +1748,7 @@ int storage_upload_slave_by_filename1(ConnectionInfo *pTrackerServer, \
 {
 	int result;
 	char new_group_name[FDFS_GROUP_NAME_MAX_LEN + 1];
-	char remote_filename[128];
+	char remote_filename[FDFS_FILENAME_MAX_SIZE];
 
 	FDFS_SPLIT_GROUP_NAME_AND_FILENAME(master_file_id);
 
@@ -1779,7 +1779,7 @@ int storage_upload_slave_by_filebuff1(ConnectionInfo *pTrackerServer, \
 {
 	int result;
 	char new_group_name[FDFS_GROUP_NAME_MAX_LEN + 1];
-	char remote_filename[128];
+	char remote_filename[FDFS_FILENAME_MAX_SIZE];
 
 	FDFS_SPLIT_GROUP_NAME_AND_FILENAME(master_file_id);
 
@@ -1811,7 +1811,7 @@ int storage_upload_slave_by_callback1(ConnectionInfo *pTrackerServer, \
 {
 	int result;
 	char new_group_name[FDFS_GROUP_NAME_MAX_LEN + 1];
-	char remote_filename[128];
+	char remote_filename[FDFS_FILENAME_MAX_SIZE];
 
 	FDFS_SPLIT_GROUP_NAME_AND_FILENAME(master_file_id);
 
@@ -2620,7 +2620,7 @@ int storage_regenerate_appender_filename1(ConnectionInfo *pTrackerServer,
 {
     int result;
 	char new_group_name[FDFS_GROUP_NAME_MAX_LEN + 1];
-	char new_remote_filename[128];
+	char new_remote_filename[FDFS_FILENAME_MAX_SIZE];
 
 	FDFS_SPLIT_GROUP_NAME_AND_FILENAME(appender_file_id);
 

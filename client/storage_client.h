@@ -21,7 +21,7 @@
 #define FDFS_UPLOAD_BY_CALLBACK 3
 
 #define FDFS_SPLIT_GROUP_NAME_AND_FILENAME(file_id) \
-	char in_file_id[FDFS_GROUP_NAME_MAX_LEN + 128]; \
+	char in_file_id[FDFS_GROUP_NAME_MAX_LEN + FDFS_FILENAME_MAX_SIZE]; \
 	char *group_name; \
 	char *filename; \
 	char *pSeperator; \
