@@ -2589,7 +2589,10 @@ static int tracker_deal_server_list_group_storages(struct fast_task_info *pTask)
 	int nPkgLen;
 	int id_len;
     int struct_size;
+    int expected_buffer_size;
+    int max_count;
     int count;
+    int result;
 
 	nPkgLen = pTask->recv.ptr->length - sizeof(TrackerHeader);
 	if (nPkgLen < FDFS_GROUP_NAME_MAX_LEN || \
@@ -2607,7 +2610,7 @@ static int tracker_deal_server_list_group_storages(struct fast_task_info *pTask)
 		return EINVAL;
 	}
 
-	memcpy(group_name, pTask->recv.ptr->data + sizeof(TrackerHeader), \
+	memcpy(group_name, pTask->recv.ptr->data + sizeof(TrackerHeader),
 			FDFS_GROUP_NAME_MAX_LEN);
 	*(group_name + FDFS_GROUP_NAME_MAX_LEN) = '\0';
 	pGroup = tracker_mem_get_group(group_name);
@@ -2620,6 +2623,8 @@ static int tracker_deal_server_list_group_storages(struct fast_task_info *pTask)
 		return ENOENT;
 	}
 
+    struct_size = (g_response_ip_addr_size == IPV4_ADDRESS_SIZE) ?
+        sizeof(TrackerStorageStatIPv4) : sizeof(TrackerStorageStatIPv6);
 	if (nPkgLen > FDFS_GROUP_NAME_MAX_LEN)
 	{
 		id_len = nPkgLen - FDFS_GROUP_NAME_MAX_LEN;
@@ -2628,26 +2633,36 @@ static int tracker_deal_server_list_group_storages(struct fast_task_info *pTask)
 			id_len = sizeof(storage_id) - 1;
 		}
 		pStorageId = storage_id;
-		memcpy(pStorageId, pTask->recv.ptr->data + sizeof(TrackerHeader) + \
+		memcpy(pStorageId, pTask->recv.ptr->data + sizeof(TrackerHeader) +
 			FDFS_GROUP_NAME_MAX_LEN, id_len);
 		*(pStorageId + id_len) = '\0';
 	}
 	else
-	{
-		pStorageId = NULL;
-	}
+    {
+        pStorageId = NULL;
 
+        expected_buffer_size = sizeof(TrackerHeader) +
+            pGroup->storage_count * struct_size;
+        if (pTask->send.ptr->size < expected_buffer_size)
+        {
+            if ((result=sf_set_task_send_buffer_size(pTask,
+                            expected_buffer_size)) != 0)
+            {
+                return result;
+            }
+        }
+    }
+
+    max_count = (pTask->send.ptr->size - sizeof(TrackerHeader)) / struct_size;
 	memset(pTask->send.ptr->data + sizeof(TrackerHeader), 0,
 			pTask->send.ptr->size - sizeof(TrackerHeader));
     if (g_response_ip_addr_size == IPV4_ADDRESS_SIZE)
     {
-        struct_size = sizeof(TrackerStorageStatIPv4);
         pIPv4Dest = (TrackerStorageStatIPv4 *)(pTask->
                 send.ptr->data + sizeof(TrackerHeader));
     }
     else
     {
-        struct_size = sizeof(TrackerStorageStatIPv6);
         pIPv6Dest = (TrackerStorageStatIPv6 *)(pTask->
                 send.ptr->data + sizeof(TrackerHeader));
     }
@@ -2662,6 +2677,12 @@ static int tracker_deal_server_list_group_storages(struct fast_task_info *pTask)
 		{
 			continue;
 		}
+
+        if (count >= max_count)
+        {
+            pTask->send.ptr->length = sizeof(TrackerHeader);
+            return ENOSPC;
+        }
 
         if (g_response_ip_addr_size == IPV4_ADDRESS_SIZE)
         {
